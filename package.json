@@ -1,0 +1,15 @@
+{
+  "name": "radar-aluguel",
+  "version": "1.0.0",
+  "description": "Radar de imóvel pra alugar no Brasil, configurado por entrevista no Claude Code",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "rodada": "node rodada.mjs",
+    "lista": "node rodada.mjs --sem-fontes",
+    "pagina": "node servir.mjs",
+    "preparar": "node preparar.mjs && node montar-mapa.mjs"
+  },
+  "license": "MIT"
+}

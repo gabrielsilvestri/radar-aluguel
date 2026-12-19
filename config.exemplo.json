@@ -1,0 +1,95 @@
+{
+  "_leia": "Exemplo. O /configurar (Claude Code) entrevista você e grava o config.json de verdade. Este arquivo serve de molde e de documentação de cada campo.",
+
+  "nome": "Radar de aluguel",
+
+  "cidades": [
+    { "nome": "Curitiba", "uf": "PR", "estado": "Paraná" }
+  ],
+
+  "filtros": {
+    "quartosMinimo": 2,
+    "areaMinima": 60,
+    "areaDesconhecida": "descarta",
+    "tetoTotal": 3500,
+    "mobiliado": "tanto-faz",
+    "tipos": ["apto", "cobertura", "casa"],
+    "casaSoEmCondominio": true
+  },
+
+  "fianca": {
+    "fator": 0.12,
+    "nota": "custo mensal estimado da garantia (seguro fiança, fiança digital) como fração do aluguel, quando o anúncio não informa. Entra no custo total."
+  },
+
+  "garantiasOk": ["seguro-fianca", "fianca-digital", "sem-garantia", "caucao", "fiador", "titulo"],
+
+  "bairros": {
+    "modo": "lista",
+    "preferidos": ["batel", "agua verde", "bigorrilho"],
+    "talvez": ["merces", "juveve"],
+    "vetados": [],
+    "apelidos": { "champagnat": "bigorrilho" },
+    "nomes": { "batel": "Batel", "agua verde": "Água Verde", "bigorrilho": "Bigorrilho", "merces": "Mercês", "juveve": "Juvevê" },
+    "restricoes": {},
+    "nota": "modo 'lista': só entram os bairros de preferidos e talvez. modo 'cidade-toda': entra qualquer bairro que não esteja em vetados. Bairro 'talvez' só aparece com o selo de achado. restricoes: { \"bairro\": { \"nome\": \"perto do shopping X\", \"lat\": 0, \"lng\": 0, \"raioKm\": 1 } } limita um bairro a um raio."
+  },
+
+  "bonus": {
+    "ativos": ["moderno", "porcelanato", "janela", "ar", "portaria", "sol", "elevador", "garagem", "amplo", "silencio"],
+    "extras": [
+      { "id": "varanda", "rotulo": "varanda", "palavras": ["varanda", "sacada"] }
+    ],
+    "penalidades": [
+      { "id": "taco", "rotulo": "piso de taco", "palavras": ["parquet", "taco", "tabuao"] }
+    ],
+    "areaAmplo": 110
+  },
+
+  "achado": {
+    "fracaoMaisBarata": 0.33,
+    "bonusMinimo": 3,
+    "amostraMinima": 8,
+    "nota": "selo de achado: custo total por m2 no terço mais barato da lista dos bairros preferidos, com bonusMinimo bônus ou mais, condomínio informado e sem estourar o teto com a garantia."
+  },
+
+  "barulho": {
+    "ativo": true,
+    "tiraSelo": true,
+    "raioPontosM": 150,
+    "raioConvenienciaM": 600
+  },
+
+  "pontos": [
+    { "id": "trabalho", "nome": "Trabalho", "letra": "T", "endereco": "Rua Exemplo, 100, Curitiba, PR", "lat": null, "lng": null, "modo": "carro" },
+    { "id": "academia", "nome": "Academia", "letra": "A", "endereco": "Rua Exemplo, 200, Curitiba, PR", "lat": null, "lng": null, "modo": "auto" }
+  ],
+
+  "mercado": {
+    "ativo": true,
+    "marcas": [],
+    "nota": "o mapa de cada imóvel mostra o supermercado mais perto. marcas vazio aceita qualquer um; com nomes (ex.: [\"Muffato\", \"Condor\"]) só essas redes contam."
+  },
+
+  "aPeAteM": 2000,
+
+  "fontes": ["quintoandar", "vivareal", "zap", "imovelweb", "chavesnamao", "olx"],
+
+  "regiao": {
+    "bbox": null,
+    "nota": "preenchido pelo preparar.mjs a partir das cidades: [sul, oeste, norte, leste]."
+  },
+
+  "email": {
+    "ativo": false,
+    "para": [],
+    "remetente": "Radar de aluguel",
+    "nota": "credencial fica no .env (RADAR_SMTP_USUARIO e RADAR_SMTP_SENHA), nunca aqui."
+  },
+
+  "pagina": {
+    "modo": "local",
+    "url": "",
+    "nota": "local: node servir.mjs abre a página em http://localhost:4321 e grava gostei e descartei em votos.json. cloudflare: página no ar com link fechado, pra abrir no celular e dividir com outra pessoa (ver README)."
+  }
+}

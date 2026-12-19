@@ -1,0 +1,23 @@
+# configuração e credencial de quem usa
+config.json
+.env
+
+# gerado a cada rodada
+coleta/
+processado.json
+estado.json
+estado.json.bak
+geo-cache.json
+rotas-cache.json
+votos.json
+mapa.json
+previa-*.html
+rodada.lock
+rodada-aviso.txt
+rodada-dia.txt
+*.log
+site/dados.json
+site/wrangler.jsonc
+site/.wrangler/
+.wrangler/
+node_modules/

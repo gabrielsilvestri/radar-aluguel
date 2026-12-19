@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
+<title>Radar de aluguel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #000;
+  --surface: #0c1011;
+  --surface-raised: #151b1c;
+  --border: #232b2d;
+  --border-strong: #34403f;
+  --text: #b9c1c3;
+  --text-strong: #c4cccd;
+  --text-secondary: #8b9699;
+  --action: #35c9b6;
+  --action-hover: #4ad6c4;
+  --action-pressed: #2aa797;
+  --on-action: #001411;
+  --badge-bg: #c4cccd;
+  --badge-text: #000;
+  --risk-low: #6fcf97;
+  --risk-mid: #b9c1c3;
+  --risk-high: #f08a98;
+  --error: #f08a98;
+  --like: #6fcf97;
+  --on-like: #00170a;
+  --dislike: #f08a98;
+  --on-dislike: #1f0005;
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 1rem; line-height: 1.5; font-variant-numeric: tabular-nums;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.wrap { max-width: 34rem; margin: 0 auto; padding: 0 1rem 4rem; }
+header { padding: 1.5rem 0 0.75rem; }
+h1 { font-size: 1.953rem; line-height: 1.15; letter-spacing: -0.02em; font-weight: 700; margin: 0; color: var(--text-strong); text-wrap: balance; }
+.resumo { margin: 0.375rem 0 0; color: var(--text-secondary); font-size: 0.9375rem; }
+
+.filtros { position: sticky; top: 0; z-index: 500; background: var(--bg); padding: 0.625rem 0; margin: 0 -1rem; border-bottom: 1px solid var(--border); }
+.abas { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0 1rem; scrollbar-width: none; }
+.abas::-webkit-scrollbar { display: none; }
+.aba {
+  flex: none; min-height: 44px; padding: 0 1rem; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font: inherit; font-size: 0.9375rem; font-weight: 500; cursor: pointer;
+}
+.aba:hover { border-color: var(--action); }
+.aba:active { background: var(--surface-raised); }
+.aba[aria-pressed="true"] { background: var(--action); border-color: var(--action); color: var(--on-action); }
+.aba .n { opacity: 0.75; margin-left: 0.25rem; }
+.linha-select { padding: 0.625rem 1rem 0; }
+select {
+  width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); font: inherit; font-size: 0.9375rem; padding: 0 0.75rem; cursor: pointer;
+}
+:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+
+.lista { display: grid; gap: 1.25rem; padding-top: 1.25rem; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: grid; }
+.card.destaque { border-color: var(--action); box-shadow: 0 0 0 2px var(--action); }
+.col-foto { display: grid; align-content: start; }
+.fotos { position: relative; }
+.trilho { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; background: var(--surface-raised); aspect-ratio: 4 / 3; }
+.trilho::-webkit-scrollbar { display: none; }
+.trilho img { flex: none; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; }
+.sem-foto { display: grid; place-items: center; width: 100%; color: var(--text-secondary); font-size: 0.9375rem; }
+.selos { position: absolute; top: 0.75rem; left: 0.75rem; display: flex; gap: 0.375rem; pointer-events: none; }
+.selo { background: var(--badge-bg); color: var(--badge-text); font-size: 0.875rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 999px; }
+.conta-fotos { position: absolute; bottom: 0.75rem; right: 0.75rem; background: rgba(0,0,0,0.72); color: var(--text-strong); font-size: 0.875rem; padding: 0.15rem 0.55rem; border-radius: 999px; pointer-events: none; }
+.seta {
+  position: absolute; top: 50%; translate: 0 -50%; width: 44px; height: 44px; border-radius: 999px; border: 0;
+  background: rgba(0,0,0,0.66); color: var(--text-strong); font: inherit; font-size: 1.25rem; line-height: 1; cursor: pointer;
+  display: none; place-items: center;
+}
+.seta:hover { background: rgba(0,0,0,0.85); }
+.seta:active { scale: 0.94; }
+.seta.ant { left: 0.625rem; }
+.seta.prox { right: 0.625rem; }
+@media (hover: hover) and (pointer: fine) { .seta { display: grid; } .conta-fotos .dica-toque { display: none; } }
+
+.acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 1rem 1rem 0; }
+.btn {
+  min-height: 48px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-raised); color: var(--text-strong);
+  font: inherit; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; text-decoration: none; padding: 0 0.75rem;
+}
+.btn:hover { border-color: var(--action); }
+.btn:active { background: var(--border); }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.btn.gostei { background: rgba(111, 207, 151, 0.14); border-color: var(--like); color: var(--like); font-weight: 700; }
+.btn.gostei:hover { background: rgba(111, 207, 151, 0.24); }
+.btn.gostei[aria-pressed="true"] { background: var(--like); border-color: var(--like); color: var(--on-like); }
+.btn.descartar { background: rgba(240, 138, 152, 0.14); border-color: var(--dislike); color: var(--dislike); font-weight: 700; }
+.btn.descartar:hover { background: rgba(240, 138, 152, 0.24); }
+.btn.descartar[aria-pressed="true"] { background: var(--dislike); border-color: var(--dislike); color: var(--on-dislike); }
+.btn.descartar.solido { background: var(--dislike); color: var(--on-dislike); }
+.btn.anuncio { grid-column: 1 / -1; background: transparent; border-color: var(--action); color: var(--action); }
+.btn.anuncio:hover { color: var(--action-hover); border-color: var(--action-hover); }
+.btn.anuncio:active { color: var(--action-pressed); border-color: var(--action-pressed); }
+.btn.discreto { background: transparent; }
+
+.motivo { margin: 0.75rem 1rem 0; padding: 1rem; border: 1px solid var(--dislike); border-radius: 12px; background: var(--surface-raised); display: grid; gap: 0.75rem; }
+.motivo h3 { margin: 0; font-size: 1rem; font-weight: 700; color: var(--text-strong); }
+.motivo .ajuda { margin: -0.5rem 0 0; font-size: 0.9375rem; color: var(--text-secondary); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip {
+  min-height: 40px; padding: 0 0.875rem; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface);
+  color: var(--text); font: inherit; font-size: 0.9375rem; cursor: pointer;
+}
+.chip:hover { border-color: var(--dislike); }
+.chip[aria-pressed="true"] { background: rgba(240, 138, 152, 0.18); border-color: var(--dislike); color: var(--text-strong); font-weight: 500; }
+.motivo textarea {
+  width: 100%; min-height: 84px; resize: vertical; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface);
+  color: var(--text-strong); font: inherit; font-size: 1rem; padding: 0.625rem 0.75rem;
+}
+.motivo textarea::placeholder { color: var(--text-secondary); }
+.motivo .linha-btn { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; }
+.motivo-salvo { margin: 0.75rem 1rem 0; font-size: 0.9375rem; color: var(--text); }
+.motivo-salvo b { color: var(--dislike); font-weight: 500; }
+.motivo-salvo button { background: none; border: 0; padding: 0; margin-left: 0.25rem; color: var(--action); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
+
+.corpo { padding: 1rem; display: grid; gap: 0.875rem; align-content: start; }
+.bairro { font-size: 1.25rem; line-height: 1.2; font-weight: 700; color: var(--text-strong); margin: 0; letter-spacing: -0.01em; }
+.rua { margin: 0.125rem 0 0; color: var(--text-secondary); font-size: 0.9375rem; }
+.preco { font-size: 1.5625rem; line-height: 1.15; font-weight: 700; color: var(--text-strong); letter-spacing: -0.015em; margin: 0; }
+.preco small { font-size: 0.9375rem; font-weight: 400; color: var(--text-secondary); letter-spacing: 0; }
+.detalhe { margin: 0.25rem 0 0; color: var(--text-secondary); font-size: 0.9375rem; text-wrap: pretty; }
+.aviso { margin: 0.375rem 0 0; font-size: 0.9375rem; color: var(--text); }
+.fatos { margin: 0; font-size: 1rem; color: var(--text-strong); }
+.bloco h3 { margin: 0 0 0.125rem; font-size: 0.875rem; font-weight: 500; color: var(--text-secondary); letter-spacing: 0.04em; text-transform: uppercase; }
+.bloco p { margin: 0; text-wrap: pretty; max-width: 68ch; }
+.risco { font-weight: 700; }
+.risco[data-r="baixo"] { color: var(--risk-low); }
+.risco[data-r="médio"] { color: var(--risk-mid); }
+.risco[data-r="alto"] { color: var(--risk-high); }
+details summary { cursor: pointer; color: var(--action); font-size: 0.9375rem; min-height: 44px; display: flex; align-items: center; }
+details p { margin: 0 0 0.5rem; color: var(--text-secondary); font-size: 0.9375rem; max-width: 68ch; }
+.outras { margin: 0; font-size: 0.9375rem; color: var(--text-secondary); }
+.outras a { color: var(--action); }
+
+.col-mapa { padding: 0 1rem 1rem; display: grid; gap: 0.75rem; align-content: start; }
+.mapa { position: relative; z-index: 0; height: 280px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--surface-raised); }
+.mapa .leaflet-container { background: var(--surface-raised); }
+.sem-mapa { margin: 0; padding: 1rem; border: 1px dashed var(--border-strong); border-radius: 12px; color: var(--text-secondary); font-size: 0.9375rem; }
+.destinos { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.destino { display: grid; grid-template-columns: 28px 1fr; gap: 0.625rem; align-items: start; }
+.letra {
+  width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center; font-size: 0.875rem; font-weight: 700;
+  background: var(--text-strong); color: #000;
+}
+.destino .nome { margin: 0; color: var(--text-strong); font-size: 0.9375rem; font-weight: 500; line-height: 1.3; }
+.destino .tempo { margin: 0; font-size: 0.9375rem; color: var(--text); }
+.destino .tempo a { color: var(--action); white-space: nowrap; }
+.nota-mapa { margin: 0; font-size: 0.875rem; color: var(--text-secondary); }
+.pino-casa { width: 22px; height: 22px; border-radius: 999px; background: var(--action); border: 3px solid #001411; box-shadow: 0 0 0 2px var(--action); }
+.pino-letra { width: 26px; height: 26px; border-radius: 999px; background: var(--text-strong); color: #000; font: 700 13px/26px "Geist", system-ui, sans-serif; text-align: center; border: 2px solid #000; }
+
+.vazio { padding: 3rem 0; text-align: center; color: var(--text-secondary); }
+.rodape { margin-top: 2.5rem; color: var(--text-secondary); font-size: 0.9375rem; }
+.rodape p { margin: 0 0 0.5rem; max-width: 70ch; text-wrap: pretty; }
+.toast {
+  position: fixed; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  background: var(--surface-raised); border: 1px solid var(--error); color: var(--text-strong); padding: 0.75rem 1rem; border-radius: 10px;
+  font-size: 0.9375rem; max-width: calc(100% - 2rem); z-index: 1000;
+}
+.toast[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) { .trilho { scroll-behavior: smooth; } }
+
+/* tablet: foto e informação lado a lado, mapa embaixo */
+@media (min-width: 760px) {
+  .wrap { max-width: 1400px; padding: 0 2rem 4rem; }
+  .filtros { margin: 0 -2rem; padding: 0.75rem 2rem; display: flex; gap: 0.75rem; align-items: center; }
+  .abas { padding: 0; flex: 1; flex-wrap: wrap; overflow: visible; }
+  .linha-select { padding: 0; flex: none; width: 15rem; }
+  .card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .col-foto { padding-bottom: 1rem; }
+  .col-mapa { grid-column: 1 / -1; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; }
+  .mapa { height: 320px; }
+}
+/* computador: foto, informação e mapa em três colunas */
+@media (min-width: 1180px) {
+  .card { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .col-mapa { grid-column: auto; grid-template-columns: 1fr; padding: 1rem 1rem 1rem 0; }
+  .mapa { height: 340px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="titulo">Radar de aluguel</h1>
+    <p class="resumo" id="resumo">Carregando a lista...</p>
+  </header>
+  <div class="filtros">
+    <div class="abas" id="abas" role="group" aria-label="Filtrar a lista"></div>
+    <div class="linha-select">
+      <select id="bairro" aria-label="Filtrar por bairro"></select>
+    </div>
+  </div>
+  <main class="lista" id="lista" aria-live="polite"></main>
+  <footer class="rodape" id="rodape"></footer>
+</div>
+<div class="toast" id="toast" role="alert" hidden></div>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const rs = (n) => "R$ " + Math.round(n).toLocaleString("pt-BR");
+const km = (m) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace(".", ",")} km`);
+const NOMES_FONTE = { quintoandar: "QuintoAndar", imovelweb: "Imovelweb", vivareal: "Viva Real", zap: "ZAP", chavesnamao: "Chaves na Mão", olx: "OLX" };
+const MOTIVOS = ["Barulho", "Caro pelo que é", "Pequeno ou mal dividido", "Velho ou feio", "Piso", "Escuro", "Localização", "Prédio ruim", "Sem vaga", "Outro"];
+const letra = (d) => d.letra || (d.nome || "?")[0].toUpperCase();
+let dados = null, votos = {}, aba = "todos", bairro = "";
+let painel = null; // { chave, tags: Set, texto } do motivo de descarte aberto
+
+const ABAS = [
+  ["todos", "Todos", (i) => voto(i) !== "descartei"],
+  ["achados", "Achados", (i) => i.achado && voto(i) !== "descartei"],
+  ["novos", "Novos", (i) => i.novo && voto(i) !== "descartei"],
+  ["silencio", "Barulho baixo", (i) => i.barulho?.risco === "baixo" && voto(i) !== "descartei"],
+  ["gostei", "Gostei", (i) => voto(i) === "gostei"],
+  ["descartei", "Descartados", (i) => voto(i) === "descartei"]
+];
+const voto = (i) => votos[i.chave]?.voto || null;
+
+function limpaRua(i) {
+  if (!i.rua) return "Rua não informada no anúncio";
+  const r = String(i.rua).split(" - ")[0].trim();
+  return i.numero && !r.includes(String(i.numero)) ? r + ", " + i.numero : r;
+}
+function textoCusto(c) {
+  const p = ["aluguel " + rs(c.aluguel)];
+  if (c.condominio != null) p.push("condomínio " + rs(c.condominio));
+  if (c.iptu != null) p.push("IPTU " + rs(c.iptu));
+  if (c.garantia > 0) p.push(c.garantiaTipo.startsWith("sem garantia") ? "taxas " + rs(c.garantia) : "garantia estimada " + rs(c.garantia));
+  else p.push("sem garantia");
+  return p.join(" + ");
+}
+function textoBarulho(b) {
+  if (!b || b.risco === "sem dado") return { r: "sem dado", t: b?.motivo ? b.motivo[0].toUpperCase() + b.motivo.slice(1) + "." : "Sem dado do mapa." };
+  const partes = [];
+  if (b.via) partes.push(b.via.tipo[0].toUpperCase() + b.via.tipo.slice(1) + (b.via.onibus ? ", com faixa de ônibus" : ""));
+  if (b.pontos?.length) partes.push(b.pontos.map((p) => `${p.tipo}${p.nome ? " (" + p.nome + ")" : ""} a ${p.m} m`).join("; "));
+  else if (!b.semNumero) partes.push("Nada barulhento no mapa por perto");
+  let t = partes.join(". ") + ".";
+  if (b.semNumero) t += " O anúncio não dá o número, então só o tipo da rua foi conferido.";
+  else if (b.localAproximado) t += " A localização do anúncio é aproximada.";
+  return { r: b.risco, t };
+}
+
+function blocoMotivo(i) {
+  const v = votos[i.chave];
+  if (painel?.chave === i.chave) {
+    return `<div class="motivo" role="group" aria-label="Motivo do descarte">
+      <h3>Por que não serve?</h3>
+      <p class="ajuda">O radar usa isso pra aprender o que não serve.</p>
+      <div class="chips">${MOTIVOS.map((m) => `<button type="button" class="chip" data-chip="${esc(m)}" aria-pressed="${painel.tags.has(m)}">${esc(m)}</button>`).join("")}</div>
+      <textarea data-texto placeholder="Conta com suas palavras (opcional)" aria-label="Motivo com suas palavras">${esc(painel.texto)}</textarea>
+      <div class="linha-btn">
+        <button type="button" class="btn descartar solido" data-confirma>Descartar</button>
+        <button type="button" class="btn discreto" data-cancela>Cancelar</button>
+      </div>
+    </div>`;
+  }
+  if (v?.voto === "descartei") {
+    const m = v.motivo;
+    const txt = m ? [m.tags?.join(", "), m.texto ? `"${m.texto}"` : ""].filter(Boolean).join(". ") : "sem motivo";
+    return `<p class="motivo-salvo">Motivo: <b>${esc(txt)}</b><button type="button" data-edita>${m ? "mudar" : "contar o motivo"}</button></p>`;
+  }
+  return "";
+}
+
+function colMapa(i) {
+  const m = i.mapa;
+  if (!m) return `<div class="col-mapa"><p class="sem-mapa">O anúncio não informa o endereço, então não dá pra mostrar o mapa nem as distâncias.</p></div>`;
+  const linhas = m.destinos.map((d) => {
+    const modo = d.modo === "a pé" ? "walking" : "driving";
+    const g = `https://www.google.com/maps/dir/?api=1&origin=${m.lat},${m.lng}&destination=${d.lat},${d.lng}&travelmode=${modo}`;
+    const tempo = d.min != null ? `${d.min} min ${d.modo === "a pé" ? "a pé" : "de carro"}, ${km(d.m)}` : `${km(d.linhaM)} em linha reta`;
+    const nome = d.id === "mercado" ? (d.nome ? "Mercado: " + d.nome : "Mercado") : d.nome;
+    return `<li class="destino"><span class="letra" aria-hidden="true">${esc(letra(d))}</span><div><p class="nome">${esc(nome)}</p><p class="tempo">${esc(tempo)} · <a href="${esc(g)}" target="_blank" rel="noopener noreferrer">rota no Google Maps</a></p></div></li>`;
+  }).join("");
+  const extras = [];
+  if (i.perto?.academia) extras.push(`Academia mais perto: ${i.perto.academia.nome} a ${km(i.perto.academia.m)}.`);
+  const nota = ["Tempo de carro sem trânsito.", m.aproximado ? "A localização do anúncio é aproximada." : ""].filter(Boolean).join(" ");
+  return `<div class="col-mapa">
+    <div class="mapa" data-mapa="${esc(i.chave)}" role="img" aria-label="${esc("Mapa com o imóvel e " + m.destinos.map((d) => d.nome).join(", "))}"></div>
+    <div>
+      <ul class="destinos">${linhas}</ul>
+      ${extras.length ? `<p class="nota-mapa" style="margin-top:0.5rem">${esc(extras.join(" "))}</p>` : ""}
+      <p class="nota-mapa" style="margin-top:0.375rem">${esc(nota)}</p>
+    </div>
+  </div>`;
+}
+
+function card(i) {
+  const v = voto(i), c = i.custo, b = textoBarulho(i.barulho);
+  const fotos = i.fotos || [];
+  const selos = [i.achado ? "Achado" : null, i.novo ? "Novo" : null].filter(Boolean);
+  const fatos = [`${Math.round(i.area)} m²`, `${i.quartos} quartos`, i.vaga ? (i.vaga > 1 ? i.vaga + " vagas" : "1 vaga") : "sem vaga", i.andar != null ? i.andar + "º andar" : null].filter(Boolean);
+  const bonus = i.bonus.filter((x) => x.id !== "garagem" && x.id !== "amplo").map((x) => x.rotulo);
+  const avisos = [];
+  if (c.incompleto) avisos.push("Custo incompleto: o anúncio não informa " + c.faltando.join(" nem ") + ".");
+  if (i.estouraComGarantia) avisos.push(`Passa de ${rs(dados.premissas.tetoTotal)} com a garantia estimada.`);
+  if (i.semSeloPorBarulho) avisos.push("Preço de achado, mas o risco de barulho é alto.");
+  const outras = i.fontes.slice(1);
+  return `<article class="card" data-chave="${esc(i.chave)}">
+  <div class="col-foto">
+    <div class="fotos">
+      <div class="trilho">${fotos.length ? fotos.map((f, n) => `<img src="${esc(f)}" alt="Foto ${n + 1} do imóvel" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`).join("") : '<div class="sem-foto">Anúncio sem foto</div>'}</div>
+      ${selos.length ? `<div class="selos">${selos.map((s) => `<span class="selo">${s}</span>`).join("")}</div>` : ""}
+      ${fotos.length > 1 ? `<button type="button" class="seta ant" data-seta="-1" aria-label="Foto anterior">&#8249;</button><button type="button" class="seta prox" data-seta="1" aria-label="Próxima foto">&#8250;</button><span class="conta-fotos">${fotos.length} fotos<span class="dica-toque">, arraste</span></span>` : ""}
+    </div>
+    <div class="acoes">
+      <button type="button" class="btn gostei" data-voto="gostei" aria-pressed="${v === "gostei"}">${v === "gostei" ? "Gostei, marcado" : "Gostei"}</button>
+      <button type="button" class="btn descartar" data-voto="descartei" aria-pressed="${v === "descartei"}">${v === "descartei" ? "Descartado, desfazer" : "Descartar"}</button>
+      <a class="btn anuncio" href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">Abrir o anúncio (${esc(NOMES_FONTE[i.fontes[0].fonte] || i.fontes[0].fonte)})</a>
+    </div>
+    ${blocoMotivo(i)}
+  </div>
+  <div class="corpo">
+    <div>
+      <h2 class="bairro">${esc(i.bairro)}</h2>
+      <p class="rua">${esc(limpaRua(i))}</p>
+    </div>
+    <div>
+      <p class="preco">${rs(c.total)} <small>por mês, tudo incluso</small></p>
+      <p class="detalhe">${esc(textoCusto(c))}</p>
+      ${avisos.map((a) => `<p class="aviso">${esc(a)}</p>`).join("")}
+    </div>
+    <p class="fatos">${esc(fatos.join(" · "))}</p>
+    ${dados.pagina?.barulho === false ? "" : `<div class="bloco">
+      <h3>Barulho</h3>
+      <p><span class="risco" data-r="${esc(b.r)}">${b.r === "sem dado" ? "Sem dado" : "Risco " + esc(b.r)}.</span> ${esc(b.t)}</p>
+    </div>`}
+    ${bonus.length || i.contra?.length ? `<div class="bloco"><h3>O anúncio cita</h3><p>${esc(bonus.join(", ") || "nenhum bônus da lista")}${i.contra?.length ? (bonus.length ? ". " : "") + "Contra: " + esc(i.contra.map((x) => x.rotulo).join(", ")) + "." : ""}</p></div>` : ""}
+    <div class="bloco">
+      <h3>Preço por m²</h3>
+      <p>${i.m2 ? rs(i.m2) : "área não informada"}${i.desconto != null && i.medianaBairro ? `, ${i.desconto >= 0 ? i.desconto + "% abaixo" : -i.desconto + "% acima"} da mediana do bairro (${rs(i.medianaBairro.m2)})` : ""}.</p>
+    </div>
+    ${i.descricao ? `<details><summary>Ler a descrição do anúncio</summary><p>${esc(i.descricao)}</p></details>` : ""}
+    ${outras.length ? `<p class="outras">Também em: ${outras.map((f) => `<a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(NOMES_FONTE[f.fonte] || f.fonte)}</a>`).join(", ")}</p>` : ""}
+  </div>
+  ${colMapa(i)}
+</article>`;
+}
+
+// ---- mapa (Leaflet, carregado só quando o primeiro mapa aparece na tela)
+let leaflet = null;
+function carregaLeaflet() {
+  if (leaflet) return leaflet;
+  leaflet = new Promise((ok, falha) => {
+    const css = document.createElement("link");
+    css.rel = "stylesheet"; css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";
+    document.head.appendChild(css);
+    const s = document.createElement("script");
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+    s.onload = () => ok(window.L); s.onerror = falha;
+    document.head.appendChild(s);
+  });
+  return leaflet;
+}
+function decodifica(str) {
+  const pts = []; let i = 0, lat = 0, lng = 0;
+  while (i < str.length) {
+    for (const eixo of [0, 1]) {
+      let b, shift = 0, r = 0;
+      do { b = str.charCodeAt(i++) - 63; r |= (b & 31) << shift; shift += 5; } while (b >= 32);
+      const d = r & 1 ? ~(r >> 1) : r >> 1;
+      if (eixo === 0) lat += d; else lng += d;
+    }
+    pts.push([lat / 1e5, lng / 1e5]);
+  }
+  return pts;
+}
+async function desenhaMapa(el) {
+  if (el.dataset.pronto) return;
+  el.dataset.pronto = "1";
+  const it = dados.itens.find((i) => i.chave === el.dataset.mapa);
+  if (!it?.mapa) return;
+  let L;
+  try { L = await carregaLeaflet(); } catch { el.innerHTML = '<p class="sem-mapa">O mapa não carregou.</p>'; return; }
+  const m = it.mapa;
+  const mapa = L.map(el, { scrollWheelZoom: false, attributionControl: true, zoomSnap: 0.25 });
+  // mapa escuro da Esri (o do CARTO passou a pedir chave)
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 18, maxNativeZoom: 16, attribution: 'Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(mapa);
+  const casa = [m.lat, m.lng];
+  const pontos = [casa];
+  for (const d of m.destinos) {
+    const alvo = [d.lat, d.lng];
+    pontos.push(alvo);
+    const linha = d.geo ? decodifica(d.geo) : [casa, alvo];
+    L.polyline(linha, { color: "#c4cccd", weight: 3, opacity: 0.85, dashArray: d.modo === "a pé" ? "2 7" : null, lineCap: "round" }).addTo(mapa);
+    L.marker(alvo, { icon: L.divIcon({ className: "", html: `<div class="pino-letra">${esc(letra(d))}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }), title: d.nome }).addTo(mapa);
+  }
+  L.marker(casa, { icon: L.divIcon({ className: "", html: '<div class="pino-casa"></div>', iconSize: [22, 22], iconAnchor: [11, 11] }), title: "O imóvel", zIndexOffset: 1000 }).addTo(mapa);
+  mapa.fitBounds(pontos, { padding: [28, 28] });
+}
+const olheiro = "IntersectionObserver" in window ? new IntersectionObserver((es) => {
+  for (const e of es) if (e.isIntersecting) { olheiro.unobserve(e.target); desenhaMapa(e.target); }
+}, { rootMargin: "300px 0px" }) : null;
+function observaMapas() {
+  document.querySelectorAll("[data-mapa]").forEach((el) => (olheiro ? olheiro.observe(el) : desenhaMapa(el)));
+}
+
+function desenhar() {
+  const base = dados.itens.filter((i) => !bairro || i.bairro === bairro);
+  $("#abas").innerHTML = ABAS.map(([id, nome, f]) => `<button type="button" class="aba" data-aba="${id}" aria-pressed="${aba === id}">${nome}<span class="n">${base.filter(f).length}</span></button>`).join("");
+  const filtro = ABAS.find((a) => a[0] === aba)[2];
+  // o card com o painel de motivo aberto fica na tela até confirmar ou cancelar
+  const vis = base.filter((i) => filtro(i) || painel?.chave === i.chave);
+  $("#lista").innerHTML = vis.length ? vis.map(card).join("") : `<p class="vazio">Nada aqui por enquanto.</p>`;
+  observaMapas();
+}
+function redesenhaParado() { const y = window.scrollY; desenhar(); window.scrollTo({ top: y }); }
+
+function montar() {
+  const d = new Date(dados.geradoEm);
+  const quando = d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + " às " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  const nome = dados.pagina?.nome || "Radar de aluguel";
+  $("#titulo").textContent = nome; document.title = nome;
+  if (dados.pagina?.barulho === false) ABAS.splice(ABAS.findIndex((a) => a[0] === "silencio"), 1);
+  const legenda = [...(dados.pagina?.pontos || []).map((p) => `${p.letra} é ${p.nome}`), dados.pagina?.mercado ? "M é o mercado mais perto" : null].filter(Boolean);
+  $("#resumo").textContent = `${dados.totais.naLista} imóveis, ${dados.totais.achados} achados. Atualizado em ${quando}.`;
+  const bairros = [...new Set(dados.itens.map((i) => i.bairro))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  $("#bairro").innerHTML = `<option value="">Todos os bairros</option>` + bairros.map((b) => `<option>${esc(b)}</option>`).join("");
+  const f = Object.keys(dados.fontes || {}).map((k) => NOMES_FONTE[k] || k).join(", ");
+  $("#rodape").innerHTML = `<p>Entra na lista: ${dados.premissas.quartosMinimo} quartos ou mais, a partir de ${dados.premissas.areaMinima} m², até ${rs(dados.premissas.tetoTotal)} por mês somando aluguel, condomínio, IPTU e garantia.</p>
+<p>Achado: está entre os mais baratos por m² da lista e tem os itens da lista de desejos que você pediu.</p>
+${dados.pagina?.barulho === false ? "" : "<p>O risco de barulho vem do mapa (tipo da rua e o que existe em volta). É um aviso pra olhar na visita, não uma certeza.</p>"}
+${legenda.length ? `<p>No mapa: ${esc(legenda.join(", "))}. Linha cheia é de carro, pontilhada é a pé.</p>` : ""}
+<p>Fontes desta rodada: ${esc(f)}.</p>`;
+  desenhar();
+}
+
+// link do e-mail (#chave): abre direto no card do imóvel
+function irPara(chave) {
+  if (!chave) return;
+  const it = dados.itens.find((i) => i.chave === chave);
+  if (!it) { aviso("Esse imóvel saiu da lista (alugado ou fora dos filtros)."); return; }
+  if (voto(it) === "descartei") { aba = "descartei"; desenhar(); }
+  const el = [...document.querySelectorAll(".card")].find((c) => c.dataset.chave === chave);
+  if (!el) return;
+  el.classList.add("destaque");
+  const rolar = () => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - document.querySelector(".filtros").offsetHeight - 12 });
+  rolar(); setTimeout(rolar, 800);
+}
+
+function aviso(t) { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(aviso.t); aviso.t = setTimeout(() => (el.hidden = true), 4000); }
+
+async function salvarVoto(chave, novo, motivo) {
+  const antes = { ...votos };
+  if (novo) votos[chave] = { voto: novo, ...(motivo ? { motivo } : {}) }; else delete votos[chave];
+  redesenhaParado();
+  try {
+    const r = await fetch("/api/voto", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chave, voto: novo, motivo }) });
+    if (!r.ok) throw new Error();
+    votos = (await r.json()).votos;
+  } catch {
+    votos = antes; redesenhaParado();
+    aviso("Não deu pra salvar agora. Confere a internet e toca de novo.");
+  }
+}
+
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("[data-aba]");
+  if (a) { aba = a.dataset.aba; painel = null; desenhar(); window.scrollTo({ top: 0 }); return; }
+  const seta = e.target.closest("[data-seta]");
+  if (seta) { const t = seta.closest(".fotos").querySelector(".trilho"); t.scrollBy({ left: Number(seta.dataset.seta) * t.clientWidth }); return; }
+  const cardEl = e.target.closest(".card");
+  if (!cardEl) return;
+  const chave = cardEl.dataset.chave;
+  const chip = e.target.closest("[data-chip]");
+  if (chip && painel) {
+    const t = chip.dataset.chip;
+    painel.tags.has(t) ? painel.tags.delete(t) : painel.tags.add(t);
+    chip.setAttribute("aria-pressed", painel.tags.has(t));
+    return;
+  }
+  if (e.target.closest("[data-cancela]")) { painel = null; redesenhaParado(); return; }
+  if (e.target.closest("[data-confirma]") && painel) {
+    const motivo = { tags: [...painel.tags], texto: painel.texto.trim() };
+    painel = null;
+    salvarVoto(chave, "descartei", motivo.tags.length || motivo.texto ? motivo : null);
+    return;
+  }
+  if (e.target.closest("[data-edita]")) {
+    const m = votos[chave]?.motivo;
+    painel = { chave, tags: new Set(m?.tags || []), texto: m?.texto || "" };
+    redesenhaParado();
+    cardEl.querySelector("[data-texto]")?.focus();
+    return;
+  }
+  const b = e.target.closest("[data-voto]");
+  if (!b) return;
+  const atual = votos[chave]?.voto || null;
+  if (b.dataset.voto === "descartei" && atual !== "descartei") {
+    // descartar pede o motivo antes de salvar
+    painel = { chave, tags: new Set(), texto: "" };
+    redesenhaParado();
+    return;
+  }
+  painel = null;
+  salvarVoto(chave, atual === b.dataset.voto ? null : b.dataset.voto, null);
+});
+document.addEventListener("input", (e) => { if (e.target.matches("[data-texto]") && painel) painel.texto = e.target.value; });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && painel) { painel = null; redesenhaParado(); } });
+$("#bairro").addEventListener("change", (e) => { bairro = e.target.value; desenhar(); });
+
+(async () => {
+  try {
+    const r = await fetch("/api/dados");
+    const j = await r.json();
+    if (!j.dados) throw new Error();
+    dados = j.dados; votos = j.votos || {};
+    montar();
+    irPara(decodeURIComponent(location.hash.slice(1)));
+  } catch {
+    const nome = dados.pagina?.nome || "Radar de aluguel";
+  $("#titulo").textContent = nome; document.title = nome;
+  if (dados.pagina?.barulho === false) ABAS.splice(ABAS.findIndex((a) => a[0] === "silencio"), 1);
+  const legenda = [...(dados.pagina?.pontos || []).map((p) => `${p.letra} é ${p.nome}`), dados.pagina?.mercado ? "M é o mercado mais perto" : null].filter(Boolean);
+  $("#resumo").textContent = "A lista não carregou. Atualiza a página.";
+  }
+})();
+</script>
+</body>
+</html>

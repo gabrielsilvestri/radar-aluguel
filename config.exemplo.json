@@ -48,9 +48,9 @@
 
   "achado": {
     "fracaoMaisBarata": 0.33,
-    "bonusMinimo": 3,
+    "bonusMinimo": 2,
     "amostraMinima": 8,
-    "nota": "selo de achado: custo total por m2 no terço mais barato da lista dos bairros preferidos, com bonusMinimo bônus ou mais, condomínio informado e sem estourar o teto com a garantia."
+    "nota": "selo de achado: custo total por m2 no terço mais barato da lista dos bairros preferidos, com bonusMinimo bônus ou mais (2 é um bom começo: anúncio de portal costuma ter descrição curta), condomínio informado e sem estourar o teto com a garantia."
   },
 
   "barulho": {

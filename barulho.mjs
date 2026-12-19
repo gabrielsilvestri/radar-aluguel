@@ -58,6 +58,7 @@ function consultar(lat, lng) {
     if (Math.abs(o.lat - lat) > grau || Math.abs(o.lng - lng) > grau) continue;
     if (metros(p, o) > B.raioConvenienciaM) continue;
     const tags = o.t === "supermarket" ? { shop: "supermarket", name: o.n } : ["pitch", "sports_centre", "stadium", "sports_hall", "fitness_centre"].includes(o.t) ? { leisure: o.t, name: o.n } : { amenity: o.t, name: o.n };
+    if (o.p && o.t !== "supermarket" && o.t !== "fitness_centre") continue; // quadra ou clube privado: não conta como barulho
     els.push({ tags, lat: o.lat, lon: o.lng });
   }
   return els;
@@ -94,7 +95,9 @@ function interpretar(els, centro, ruaAnuncio) {
     if (t.leisure === "fitness_centre") { if (!perto.academia || d < perto.academia.m) perto.academia = { nome: t.name || "academia", m: d }; continue; }
     const tipo = PONTO[t.leisure] ? t.leisure : PONTO[t.amenity] ? t.amenity : t.club === "sport" ? "sports_centre" : null;
     if (!tipo || d > B.raioPontosM) continue;
-    pontos.push({ tipo: PONTO[tipo][0], nome: t.name || null, m: d, peso: PONTO[tipo][1] });
+    // quadra sem nome no mapa costuma ser de condomínio ou de escola, não campo aberto: pesa como médio
+    const peso = tipo === "pitch" && !t.name ? 2 : PONTO[tipo][1];
+    pontos.push({ tipo: PONTO[tipo][0], nome: t.name || null, m: d, peso });
   }
   // um ponto por tipo, o mais perto
   const porTipo = {};

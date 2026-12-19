@@ -12,7 +12,7 @@ import { config, gravar, dorme, UA } from "./lib/comum.mjs";
 const cfg = config();
 const CAIXAS = cfg.regiao?.caixas;
 if (!CAIXAS?.length) { console.error("faltam as caixas do mapa: rode node preparar.mjs"); process.exit(1); }
-const SERVIDORES = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
+const SERVIDORES = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
 const out = { geradoEm: new Date().toISOString(), vias: [], pontos: [] };
 const vistos = new Set();
 
@@ -30,7 +30,7 @@ nwr(${bb})[amenity~"^(school|kindergarten|college|university|bar|pub|nightclub|p
 nwr(${bb})[shop=supermarket];
 );out tags center;`;
   let els = null;
-  for (let t = 0; t < 9 && !els; t++) {
+  for (let t = 0; t < 12 && !els; t++) {
     try {
       const r = await fetch(SERVIDORES[t % SERVIDORES.length], { method: "POST", headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded" }, body: "data=" + encodeURIComponent(q) });
       const txt = await r.text();
@@ -50,7 +50,9 @@ nwr(${bb})[shop=supermarket];
       const ct = e.center || (e.lat != null ? { lat: e.lat, lon: e.lon } : null);
       if (!ct) continue;
       const tipo = t.shop === "supermarket" ? "supermarket" : t.leisure || t.amenity || (t.club === "sport" ? "sports_centre" : null);
-      if (tipo) out.pontos.push({ t: tipo, n: t.name || null, lat: +ct.lat.toFixed(5), lng: +ct.lon.toFixed(5) });
+      // quadra de condomínio e clube fechado (access=private) não fazem o barulho de uma quadra aberta
+      const privado = /^(private|no|customers|members)$/.test(t.access || "");
+      if (tipo) out.pontos.push({ t: tipo, n: t.name || null, lat: +ct.lat.toFixed(5), lng: +ct.lon.toFixed(5), ...(privado ? { p: 1 } : {}) });
     }
   }
   console.log(`caixa ${n} de ${CAIXAS.length}: ${els.length} elementos`);

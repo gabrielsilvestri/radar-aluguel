@@ -28,7 +28,7 @@ Você vai entrevistar a pessoa até entender exatamente que imóvel ela quer alu
 6. **Garantia.** Quais servem: seguro fiança, fiança digital (CredPago, Loft e parecidos), sem garantia, caução, fiador, título de capitalização (`garantiasOk`, valores: `seguro-fianca`, `fianca-digital`, `sem-garantia`, `caucao`, `fiador`, `titulo`). Quem não tem fiador quase sempre tira `fiador`.
 7. **Mobília.** `filtros.mobiliado`: `tanto-faz`, `evitar` ou `so-mobiliado`.
 8. **Bairros.** Aqui vale descobrir antes de perguntar:
-   - rode uma coleta rápida da cidade (`node fontes/chavesnamao.mjs` e `node fontes/olx.mjs`, cada uma leva de 1 a 3 minutos) depois de gravar um `config.json` parcial com o que já foi decidido;
+   - rode uma coleta rápida da cidade (`node fontes/vivareal.mjs` e `node fontes/chavesnamao.mjs`, de 1 a 5 minutos cada) depois de gravar um `config.json` parcial com o que já foi decidido;
    - rode `node bairros.mjs` e mostre os bairros com mais anúncios e o aluguel mediano;
    - pergunte o modo: **lista** (só os bairros escolhidos; recomendado, a lista fica curta e o mapa leve) ou **cidade inteira** menos os vetados;
    - preferidos (entra tudo que passa nos cortes), talvez (só entra com selo de achado), vetados;
